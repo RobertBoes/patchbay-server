@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fb1bcd03e43a8c46623590b56d879722",
+    "content-hash": "36dd378c8072fa09a21672e52856563c",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -2565,38 +2565,40 @@
         },
         {
             "name": "laravel/reverb",
-            "version": "v1.11.1",
+            "version": "v1.15.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/reverb.git",
-                "reference": "52ce5fd88cd1d7eacfdcf6b91cea4704cc546f27"
+                "reference": "866e5b4672030bdd81b6acdec3788433dc2247a3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/reverb/zipball/52ce5fd88cd1d7eacfdcf6b91cea4704cc546f27",
-                "reference": "52ce5fd88cd1d7eacfdcf6b91cea4704cc546f27",
+                "url": "https://api.github.com/repos/laravel/reverb/zipball/866e5b4672030bdd81b6acdec3788433dc2247a3",
+                "reference": "866e5b4672030bdd81b6acdec3788433dc2247a3",
                 "shasum": ""
             },
             "require": {
                 "clue/redis-react": "^2.6",
-                "guzzlehttp/psr7": "^2.6",
-                "illuminate/console": "^10.47|^11.0|^12.0|^13.0",
-                "illuminate/contracts": "^10.47|^11.0|^12.0|^13.0",
-                "illuminate/http": "^10.47|^11.0|^12.0|^13.0",
-                "illuminate/support": "^10.47|^11.0|^12.0|^13.0",
+                "guzzlehttp/psr7": "^2.6|^3.0",
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/http": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
                 "laravel/prompts": "^0.1.15|^0.2.0|^0.3.0",
                 "php": "^8.2",
                 "pusher/pusher-php-server": "^7.2",
                 "ratchet/rfc6455": "^0.4",
+                "react/promise": "^3.2",
                 "react/promise-timer": "^1.10",
                 "react/socket": "^1.14",
                 "symfony/console": "^6.0|^7.0|^8.0",
                 "symfony/http-foundation": "^6.3|^7.0|^8.0"
             },
             "require-dev": {
-                "orchestra/testbench": "^8.36|^9.15|^10.8|^11.0",
-                "pestphp/pest": "^2.0|^3.0|^4.0",
-                "phpstan/phpstan": "^1.10",
+                "jasonmccreary/double": "^1.0",
+                "orchestra/testbench": "^10.8|^11.0",
+                "pestphp/pest": "^3.0|^4.0",
+                "phpstan/phpstan": "2.2.16",
                 "ratchet/pawl": "^0.4.1",
                 "react/async": "^4.2",
                 "react/http": "^1.9"
@@ -2637,10 +2639,10 @@
                 "websocket"
             ],
             "support": {
-                "issues": "https://github.com/laravel/reverb/issues",
-                "source": "https://github.com/laravel/reverb/tree/v1.11.1"
+                "source": "https://github.com/laravel/reverb/tree/v1.15.0"
             },
-            "time": "2026-08-06T14:48:58+00:00"
+            "time": "2026-12-08T15:19:50+00:00",
+            "published-time": "2026-12-08T16:32:33+00:00"
         },
         {
             "name": "laravel/serializable-closure",
@@ -5949,12 +5951,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/RobertBoes/patchbay.git",
-                "reference": "e099534be233b6bf39a2a908218f4ae0811e5fbc"
+                "reference": "585e684c9f9558a9a2a4d89785b5b6975dd64dbc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/RobertBoes/patchbay/zipball/e099534be233b6bf39a2a908218f4ae0811e5fbc",
-                "reference": "e099534be233b6bf39a2a908218f4ae0811e5fbc",
+                "url": "https://api.github.com/repos/RobertBoes/patchbay/zipball/585e684c9f9558a9a2a4d89785b5b6975dd64dbc",
+                "reference": "585e684c9f9558a9a2a4d89785b5b6975dd64dbc",
                 "shasum": ""
             },
             "require": {
@@ -5963,7 +5965,7 @@
                 "illuminate/database": "^12.0 || ^13.0",
                 "illuminate/support": "^12.0 || ^13.0",
                 "laravel/prompts": "^0.3.0",
-                "laravel/reverb": "^1.9",
+                "laravel/reverb": "^1.13",
                 "php": "^8.2",
                 "spatie/laravel-package-tools": "^1.92.7"
             },
@@ -6014,7 +6016,8 @@
                 "issues": "https://github.com/RobertBoes/patchbay/issues",
                 "source": "https://github.com/RobertBoes/patchbay/tree/main"
             },
-            "time": "2026-09-29T20:50:48+00:00"
+            "time": "2026-12-08T19:31:41+00:00",
+            "published-time": "2026-12-08T19:31:46+00:00"
         },
         {
             "name": "ryangjchandler/blade-capture-directive",
@@ -11860,5 +11863,5 @@
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

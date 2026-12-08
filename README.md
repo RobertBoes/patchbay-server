@@ -289,11 +289,21 @@ what each of them gets. All of it is off by default.
 | `DASHBOARD_REGISTRATION` | Lets anyone sign up. New accounts confirm their address before they reach the panel. |
 | `DASHBOARD_QUOTAS` | Holds everyone but admins to `DASHBOARD_QUOTA_APPS` applications and `DASHBOARD_QUOTA_CONNECTIONS` connections per application. |
 | `DASHBOARD_ADMINS` | Addresses that see every application, are never limited, never have to confirm their address, and get the Users page. |
-| `PATCHBAY_RATE_LIMITING_ENABLED` | Reverb's own per-application message rate limit, tuned with `PATCHBAY_RATE_LIMIT_*`. Quotas cap connections, not how fast each one sends. |
+| `PATCHBAY_RATE_LIMITING_ENABLED` | Reverb's own per-application message rate limit, tuned with `PATCHBAY_RATE_LIMIT_*`. This is the server default; an application given its own limit on its form uses that instead. Quotas cap connections, not how fast each one sends. |
 
 Admins manage accounts on the Users page: raise one account's application or
-connection limit, or disable it, which signs it out and takes its applications
-offline. Users can delete their own account from their profile.
+connection limit, let it change rate limits, or disable it, which signs it out
+and takes its applications offline. Users can delete their own account from
+their profile.
+
+An application's form has a rate limit section, shown only to admins and to
+accounts an admin has let change rate limits. It can follow the server default
+(`PATCHBAY_RATE_LIMITING_ENABLED` and `PATCHBAY_RATE_LIMIT_*` above), turn the
+limit off for that application, or set its own; either of the last two
+overrides the default. What counts is who
+is signed in, not who owns the application: an admin may change anyone's, an
+account without the permission not even its own, and a save from it leaves the
+stored limit as it was.
 
 The confirmation email is queued, so an open deployment needs a worker
 running alongside the web and Reverb processes, or sign-ups wait forever:

@@ -78,7 +78,10 @@ class AdminPanelProvider extends PanelProvider
                     ->widgets()
                     // The owner's limit when editing, since that is what the
                     // save is held to; the signed-in user's when creating.
-                    ->connectionLimit(fn (?App $application): ?int => ($application?->user ?? User::current())?->connectionLimit()),
+                    ->connectionLimit(fn (?App $application): ?int => ($application?->user ?? User::current())?->connectionLimit())
+                    // Whoever is signed in, not the owner: an admin may change
+                    // anyone's, a user without the permission not even their own.
+                    ->rateLimits(fn (?App $application): bool => User::current()?->canEditRateLimits() === true),
             )
             ->renderHook(
                 PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_BEFORE,
