@@ -9,6 +9,7 @@ use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -52,6 +53,10 @@ class UserResource extends Resource
                     ->minValue(0)
                     ->placeholder(fn (): string => (string) config('dashboard.quotas.connections'))
                     ->helperText(__('Empty uses the configured quota.')),
+
+                Toggle::make('can_edit_rate_limits')
+                    ->label(__('May change rate limits'))
+                    ->helperText(__('Lets them set their applications\' message rate limit instead of the server default. Admins always may.')),
             ]);
     }
 
@@ -76,6 +81,11 @@ class UserResource extends Resource
                 TextColumn::make('quota')
                     ->label(__('Quota'))
                     ->state(fn (User $record): string => static::describeQuota($record)),
+
+                IconColumn::make('can_edit_rate_limits')
+                    ->label(__('Rate limits'))
+                    ->state(fn (User $record): bool => $record->canEditRateLimits())
+                    ->boolean(),
 
                 IconColumn::make('email_verified_at')
                     ->label(__('Verified'))

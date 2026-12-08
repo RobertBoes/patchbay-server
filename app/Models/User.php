@@ -39,6 +39,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             'disabled_at' => 'datetime',
             'app_limit' => 'integer',
             'connection_limit' => 'integer',
+            'can_edit_rate_limits' => 'boolean',
         ];
     }
 
@@ -143,6 +144,15 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function connectionLimit(): ?int
     {
         return $this->quota($this->connection_limit, 'connections');
+    }
+
+    /**
+     * Whether this user may change an application's message rate limit, on
+     * any application they can open. Granted by an admin, like the quotas.
+     */
+    public function canEditRateLimits(): bool
+    {
+        return $this->isAdmin() || $this->can_edit_rate_limits;
     }
 
     protected function quota(?int $override, string $name): ?int

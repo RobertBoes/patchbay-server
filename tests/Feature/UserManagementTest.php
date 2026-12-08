@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\App;
 use App\Models\User;
@@ -49,6 +50,36 @@ class UserManagementTest extends TestCase
 
         $this->assertSame(25, $user->fresh()->app_limit);
         $this->assertSame(50, $user->fresh()->connection_limit);
+    }
+
+    public function test_an_admin_can_let_a_user_change_rate_limits(): void
+    {
+        $user = User::factory()->create();
+
+        Livewire::actingAs($this->admin)
+            ->test(ManageUsers::class)
+            ->callAction(TestAction::make('edit')->table($user), data: [
+                'can_edit_rate_limits' => true,
+            ])
+            ->assertHasNoFormErrors();
+
+        $this->assertTrue($user->fresh()->canEditRateLimits());
+    }
+
+    public function test_a_user_cannot_grant_themselves_the_rate_limit_permission(): void
+    {
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(ManageUsers::class)
+            ->assertForbidden();
+
+        Livewire::actingAs($user)
+            ->test(EditProfile::class)
+            ->set('data.can_edit_rate_limits', true)
+            ->call('save');
+
+        $this->assertFalse($user->fresh()->canEditRateLimits());
     }
 
     public function test_disabling_a_user_locks_them_out_and_takes_their_apps_offline(): void
