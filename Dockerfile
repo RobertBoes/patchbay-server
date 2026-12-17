@@ -3,7 +3,7 @@
 ############################################
 # serversideup/php with intl, bcmath, its real-IP shim removed and the shared
 # env defaults; see https://github.com/RobertBoes/laravel-php.
-FROM ghcr.io/robertboes/laravel-php:8.5.13@sha256:d98ea5358bfacf77604725434aaf86e085ed935d31eba662e822065dd8c23613 AS base
+FROM ghcr.io/robertboes/laravel-php:8.5.14@sha256:1ed6b17cc53d7b9b433169dda1a86aee8455a01b91962cd0b56b453fcdb1d8cd AS base
 
 ############################################
 # Composer dependencies
