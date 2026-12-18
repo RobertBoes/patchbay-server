@@ -1,0 +1,22 @@
+# Merges and deploys a new PHP patch once the image builds and CI passes; see
+# https://github.com/RobertBoes/laravel-php#updates. Disable this workflow to
+# stop it.
+name: Update PHP
+
+on:
+  schedule:
+    - cron: '47 */4 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency: update-php
+
+jobs:
+  update:
+    uses: RobertBoes/laravel-php/.github/workflows/php-patch.yml@main
+    with:
+      ci: ci.yml
+      deploy: ci.yml
