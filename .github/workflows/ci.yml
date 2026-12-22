@@ -4,17 +4,28 @@ on:
   push:
     branches: [main, dev]
     tags: ['v*']
+    paths-ignore: ['**.md']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ['**.md']
   # Redeploys main, for when only the production Environment in 1Password
   # changed and there is no commit to push.
   workflow_dispatch:
+
+# A new push to a pull request cancels the run it replaces. Everything else, a
+# deploy's checks included, gets a group of its own and is never cancelled.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
   tests:
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     services:
       pgsql:
         # The version docker-compose.production.yml runs.
@@ -38,13 +49,25 @@ jobs:
           extensions: intl, bcmath, pdo_sqlite, pdo_pgsql
           coverage: none
 
+      - id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
       - run: composer install --no-interaction --no-progress --prefer-dist
 
       - run: cp .env.example .env && php artisan key:generate
 
       - run: vendor/bin/pint --test
 
-      - run: php artisan test
+      # Pull requests test on production's database only; main and tags on both.
+      - name: Test on SQLite
+        if: github.event_name != 'pull_request'
+        run: php artisan test
 
       # Production runs on PostgreSQL. These win over the values in phpunit.xml.
       - name: Test on PostgreSQL
@@ -74,6 +97,7 @@ jobs:
           - platform: linux/arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
@@ -128,6 +152,7 @@ jobs:
   image:
     needs: image-platform
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: read
       packages: write
@@ -181,6 +206,7 @@ jobs:
     if: github.repository == 'RobertBoes/patchbay-server' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: image
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     environment: production
     concurrency:
       group: deploy
