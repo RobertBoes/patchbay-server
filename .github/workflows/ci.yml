@@ -15,13 +15,27 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-24.04
+    services:
+      pgsql:
+        # The version docker-compose.production.yml runs.
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: patchbay
+          POSTGRES_USER: patchbay
+          POSTGRES_PASSWORD: patchbay
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U patchbay -d patchbay"
+          --health-interval 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v6
 
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
-          extensions: intl, bcmath, pdo_sqlite
+          extensions: intl, bcmath, pdo_sqlite, pdo_pgsql
           coverage: none
 
       - run: composer install --no-interaction --no-progress --prefer-dist
@@ -31,6 +45,17 @@ jobs:
       - run: vendor/bin/pint --test
 
       - run: php artisan test
+
+      # Production runs on PostgreSQL. These win over the values in phpunit.xml.
+      - name: Test on PostgreSQL
+        run: php artisan test
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: patchbay
+          DB_USERNAME: patchbay
+          DB_PASSWORD: patchbay
 
       - run: php artisan cloudflare-proxies:check
 
