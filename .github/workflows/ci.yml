@@ -241,9 +241,9 @@ jobs:
         run: |
           ssh -i ~/.ssh/deploy_key deploy@${{ secrets.DEPLOY_HOST }} bash -s <<'EOF'
             set -euo pipefail
-            # Logged out however this ends, so a failed pull or an unhealthy
-            # container does not leave the token in the deploy user's config.
-            trap 'docker logout ghcr.io >/dev/null' EXIT
+            # A login of this deploy's own: every app on this server deploys as
+            # the same user, and would otherwise replace or remove this token.
+            export DOCKER_CONFIG=$(mktemp -d); trap 'rm -rf "$DOCKER_CONFIG"' EXIT
             echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
             cd /opt/patchbay
             # Every secret the app has is in here; scp leaves it world-readable.
