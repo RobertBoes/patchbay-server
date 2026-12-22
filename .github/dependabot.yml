@@ -11,6 +11,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Indirect ones too: symfony and guzzle only come in through others.
+    allow:
+      - dependency-type: all
     groups:
       composer-minor-patch:
         update-types: [minor, patch]
