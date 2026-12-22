@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use RobertBoes\Patchbay\Contracts\AppSource;
 use RobertBoes\Patchbay\Filament\Resources\AppResource\Pages\ListApps;
+use RobertBoes\Patchbay\Filament\Resources\AppResource\Pages\ViewApp;
+use RobertBoes\Patchbay\Filament\Widgets\DebugConsole;
 use Tests\TestCase;
 
 class AppOwnershipTest extends TestCase
@@ -68,6 +70,24 @@ class AppOwnershipTest extends TestCase
         $this->actingAs($admin);
 
         $this->assertSame(2, App::count());
+    }
+
+    public function test_an_admin_can_reveal_the_secret_and_use_the_console_of_any_application(): void
+    {
+        $admin = User::factory()->create();
+        config()->set('dashboard.access.admins', [$admin->email]);
+        $theirs = App::factory()->for(User::factory())->create();
+
+        $this->actingAs($admin);
+
+        Livewire::test(ViewApp::class, ['record' => $theirs->id])
+            ->assertSeeLivewire(DebugConsole::class)
+            ->callAction('reveal')
+            ->assertSee($theirs->secret);
+
+        Livewire::test(DebugConsole::class, ['record' => $theirs])
+            ->call('authorizeChannel', '1.1', 'private-orders')
+            ->assertReturned(['auth' => $theirs->key.':'.hash_hmac('sha256', '1.1:private-orders', $theirs->secret)]);
     }
 
     public function test_the_server_loads_every_application(): void
