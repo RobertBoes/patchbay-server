@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Validation\ValidationException;
 use SensitiveParameter;
 
 #[Fillable(['name', 'email', 'password'])]
@@ -56,12 +57,41 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     protected static function booted(): void
     {
+        static::saving(fn (User $user) => $user->refuseAdminAddress());
+
         // Through the model rather than the foreign key's cascade, so the
         // server drops the applications at once instead of at its next
         // reconcile.
         static::deleting(function (User $user): void {
             $user->ownedApps()->get()->each->delete();
         });
+    }
+
+    /**
+     * An address in DASHBOARD_ADMINS makes its account an admin, unverified
+     * and whatever its casing, so nobody may take one over the web. Those
+     * accounts are made from the CLI. Checked here rather than on the forms,
+     * because a page opened before a deploy can still submit the old ones.
+     */
+    protected function refuseAdminAddress(): void
+    {
+        if (app()->runningInConsole() || ! $this->isDirty('email') || ! $this->isAdmin()) {
+            return;
+        }
+
+        // An admin may move to another listed address.
+        if ($this->exists && (new self(['email' => $this->getOriginal('email')]))->isAdmin()) {
+            return;
+        }
+
+        // The signed-in user is often this very object, and would count as an
+        // admin for the rest of the request.
+        $this->discardChanges();
+
+        // Worded as any other address that is taken.
+        throw ValidationException::withMessages([
+            'data.email' => __('validation.unique', ['attribute' => lcfirst(__('filament-panels::auth/pages/register.form.email.label'))]),
+        ]);
     }
 
     public function canAccessPanel(Panel $panel): bool
